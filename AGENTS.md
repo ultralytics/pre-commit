@@ -29,7 +29,7 @@ After opening a PR:
 ## Commands
 
 ```bash
-# End to end as a consumer would, from a scratch git repo (uses this clone's committed HEAD)
+# End to end as a consumer would, from a scratch git repo (includes tracked edits; `git add` new files first)
 uvx pre-commit try-repo /path/to/this/clone capitalize-comments --all-files
 python capitalize_comments.py path/to/file.py # run a hook script directly
 ```

@@ -1,8 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Claude Code, etc.) when working with code in this repository. CLAUDE.md is a symlink to this file.
-
-Ultralytics Pre-commit (`ultralytics-pre-commit-hooks`, AGPL-3.0) is a small collection of [pre-commit](https://pre-commit.com/) hooks that enforce Ultralytics code-quality standards. Consumers reference this repository from their own `.pre-commit-config.yaml`; it is not published to PyPI.
+Ultralytics [pre-commit](https://pre-commit.com/) hooks, consumed by git `rev` from other repos' `.pre-commit-config.yaml`; not published to PyPI.
 
 ## Core Principles (CRITICAL)
 
@@ -31,33 +29,21 @@ After opening a PR:
 ## Commands
 
 ```bash
-# Run a hook end-to-end exactly as a consumer would, from a scratch git repo
+# End to end as a consumer would, from a scratch git repo (includes tracked edits; `git add` new files first)
 uvx pre-commit try-repo /path/to/this/clone capitalize-comments --all-files
-
-# Run a hook script directly against files
-python capitalize_comments.py path/to/file.py
+python capitalize_comments.py path/to/file.py # run a hook script directly
 ```
 
-- There is no test suite. CI is only `format.yml` (Ultralytics Actions autoformat, labels, PR summaries) and `cla.yml`; neither exercises the hooks.
-- Always verify a hook change with `pre-commit try-repo` against a scratch repository — a hook that fails to resolve its entry point still reports as a normal hook failure, so nothing else in this repo will catch it.
+There is no test suite; CI is only `format.yml` (Ultralytics Actions) and `cla.yml`, and neither runs the hooks. Verify hook changes with `try-repo`.
 
-## Architecture
+## Where to look
 
-Each hook is a standalone Python script at the repository root exposing a `main()` that processes the file paths pre-commit passes in `sys.argv[1:]`:
+- Hook logic → one script per hook at the repo root (`capitalize_comments.py`), each with a `main()` that rewrites the paths in `sys.argv[1:]` in place.
+- Console-script names → `pyproject.toml` `[project.scripts]`; hook declarations (`id`, `entry`, `types`) → `.pre-commit-hooks.yaml`.
 
-- `capitalize_comments.py` — capitalizes the first letter of standalone inline comments. It skips any line containing an `EXCLUDE_TERMS` token and any comment directly preceded by another comment, so only single-line comments are rewritten.
+## Pitfalls
 
-Three files must stay in sync for a hook to run:
-
-- `capitalize_comments.py` (or any new hook script) defines `main()`.
-- `pyproject.toml` `[project.scripts]` maps a console-script name to `module:main`.
-- `.pre-commit-hooks.yaml` declares the hook's `id`, `name`, `description`, `entry`, `language`, and `types`.
-
-`language: python` hooks resolve `entry` on `PATH` inside the isolated environment pre-commit builds from `pyproject.toml`, so `entry` must be a console-script name, never a filename — a filename fails at run time with ``Executable `...` not found``. The hook `id` is the consumer-facing contract: renaming one breaks every `.pre-commit-config.yaml` that references it.
-
-## Conventions
-
-- Every file starts with `# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license` — Ultralytics Actions adds headers automatically; don't add or revert them manually.
-- Google-style docstrings and Ruff formatting at line length 120, applied automatically by `format.yml` on PRs.
-- Hooks rewrite files in place and let pre-commit report the diff, so they must be idempotent: a second run over the same files must change nothing.
-- `version` in `pyproject.toml` is pinned at `0.0.0` because consumers pin a git `rev` rather than a release — leave it alone.
+- A hook needs all three in sync: script `main()`, the `[project.scripts]` entry, and a `.pre-commit-hooks.yaml` `entry` that is that console-script name (a filename fails with ``Executable `...` not found``).
+- Hook `id`s are the public contract; renaming one breaks every consumer config.
+- Hooks must be idempotent: a second run over the same files changes nothing.
+- `version = "0.0.0"` in `pyproject.toml` is intentional; consumers pin a git `rev`, not a release.

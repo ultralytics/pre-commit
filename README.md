@@ -41,7 +41,7 @@ Interested in contributing a new hook? Follow these steps:
 
 1.  **Create Your Hook Script:** Develop a Python script implementing your desired check or formatting logic, exposing a `main()` that reads file paths from `sys.argv[1:]`. Place it at the repository root. Ensure your script includes clear error messages and handles potential edge cases.
 2.  **Declare the Hook:** Register the script as a console script in `pyproject.toml` under `[project.scripts]`, then add a new entry for your hook in the `.pre-commit-hooks.yaml` file whose `entry` is that console script name, following the structure shown above.
-3.  **Test Locally:** Thoroughly test your hook in a local project environment using `pre-commit run --all-files` to confirm it works as expected before submitting.
+3.  **Test Locally:** Commit your changes, then thoroughly test your hook from a scratch git repository using `pre-commit try-repo /path/to/pre-commit <hook-id> --all-files` to confirm it works as expected before submitting.
 4.  **Submit Your Contribution:** Commit your changes and create a Pull Request to the repository. Adhering to our [contribution guidelines](https://docs.ultralytics.com/help/contributing) is appreciated.
 
 ## 🔧 Installing Hooks in Your Project

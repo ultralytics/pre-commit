@@ -1,7 +1,7 @@
 # Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
 
 [build-system]
-requires = ["setuptools", "wheel"]
+requires = ["setuptools>=70.1.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -23,6 +23,9 @@ classifiers = [
 
 [project.scripts]
 capitalize-comments = "capitalize_comments:main"
+
+[tool.setuptools]
+py-modules = ["capitalize_comments"]
 
 [tool.ruff]
 line-length = 120
